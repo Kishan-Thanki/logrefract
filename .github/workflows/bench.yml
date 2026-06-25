@@ -1,0 +1,95 @@
+name: Performance Benchmark
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Go
+      uses: actions/setup-go@v5
+      with:
+        go-version: '1.23'
+        cache: false
+
+    - name: Build
+      run: go build -v -o logrefract ./cmd/logrefract
+
+    - name: Generate Test Data
+      run: go run scripts/gen_perf_data.go
+
+    - name: Run Performance Test
+      run: |
+        /usr/bin/time -f "%e,%M" ./logrefract -input perf_1m.log > /dev/null 2> bench_metrics.txt
+        TIME_RESULT=$(cut -d',' -f1 bench_metrics.txt)
+        MEM_KB=$(cut -d',' -f2 bench_metrics.txt)
+        MEM_MB=$(echo "scale=1; $MEM_KB / 1024" | bc)
+        echo "LATEST_TIME=$TIME_RESULT" >> $GITHUB_ENV
+        echo "LATEST_MEMORY=$MEM_MB" >> $GITHUB_ENV
+        echo "Benchmark took $TIME_RESULT seconds, Max RSS: $MEM_MB MB"
+
+    - name: Run Go Benchmarks
+      run: |
+        go test -bench . ./internal/engine/ -benchmem > bench_results.txt || true
+        BENCH_FORMAT=$(grep -m 1 'BenchmarkFormatLine/Plain' bench_results.txt | awk '{print $3 " " $4}')
+        BENCH_COLOR=$(grep -m 1 'BenchmarkFormatLineColor' bench_results.txt | awk '{print $3 " " $4}')
+        BENCH_RUN_NS=$(grep -m 1 'BenchmarkRun' bench_results.txt | awk '{print $3}')
+        
+        if [ -n "$BENCH_RUN_NS" ]; then
+          BENCH_RUN_US=$(echo "scale=1; $BENCH_RUN_NS / 1000" | bc)
+        else
+          BENCH_RUN_US="N/A"
+        fi
+        
+        echo "LATEST_BENCH_FORMAT=${BENCH_FORMAT:-N/A}" >> $GITHUB_ENV
+        echo "LATEST_BENCH_COLOR=${BENCH_COLOR:-N/A}" >> $GITHUB_ENV
+        echo "LATEST_BENCH_RUN=${BENCH_RUN_US} µs/op" >> $GITHUB_ENV
+
+    - name: Update Documentation
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      run: |
+        DATE=$(date +'%b %d, %Y')
+        TIME_VAL=${{ env.LATEST_TIME }}
+        TIME_RESULT="$TIME_VAL seconds"
+        MEM_VAL=${{ env.LATEST_MEMORY }}
+        
+        B_FORMAT="${{ env.LATEST_BENCH_FORMAT }}"
+        B_COLOR="${{ env.LATEST_BENCH_COLOR }}"
+        B_RUN="${{ env.LATEST_BENCH_RUN }}"
+        
+        # Calculate Throughput: 1,000,000 / TIME_VAL
+        TPS=$(echo "1000000 / $TIME_VAL" | bc)
+        TPS_FORMATTED=$(printf "%d" $TPS | sed ':a;s/\B[0-9]\{3\}\>/,&/;ta')
+        THROUGHPUT="~$TPS_FORMATTED lines per second"
+        
+        VERSION=$(grep '^VERSION=' Makefile | cut -d'=' -f2)
+        
+        # Use sed to replace content in docs/PERFORMANCE.md
+        sed -i "s|<!-- VERSION -->.*<!-- /VERSION -->|<!-- VERSION -->v$VERSION<!-- /VERSION -->|g" docs/PERFORMANCE.md
+        sed -i "s|<!-- LATEST_RESULT -->.*<!-- /LATEST_RESULT -->|<!-- LATEST_RESULT -->**$TIME_RESULT**<!-- /LATEST_RESULT -->|g" docs/PERFORMANCE.md
+        sed -i "s|<!-- LATEST_THROUGHPUT -->.*<!-- /LATEST_THROUGHPUT -->|<!-- LATEST_THROUGHPUT -->$THROUGHPUT<!-- /LATEST_THROUGHPUT -->|g" docs/PERFORMANCE.md
+        sed -i "s|<!-- LATEST_DATE -->.*<!-- /LATEST_DATE -->|<!-- LATEST_DATE -->$DATE<!-- /LATEST_DATE -->|g" docs/PERFORMANCE.md
+        sed -i "s|<!-- LATEST_MEMORY -->.*<!-- /LATEST_MEMORY -->|<!-- LATEST_MEMORY -->**$MEM_VAL MB**<!-- /LATEST_MEMORY -->|g" docs/PERFORMANCE.md
+        
+        # Use sed to replace content in docs/TEST_REPORT.md
+        sed -i "s|<!-- VERSION -->.*<!-- /VERSION -->|<!-- VERSION -->v$VERSION<!-- /VERSION -->|g" docs/TEST_REPORT.md
+        sed -i "s|<!-- LATEST_BENCH_FORMAT -->.*<!-- /LATEST_BENCH_FORMAT -->|<!-- LATEST_BENCH_FORMAT -->**~$B_FORMAT**<!-- /LATEST_BENCH_FORMAT -->|g" docs/TEST_REPORT.md
+        sed -i "s|<!-- LATEST_BENCH_COLOR -->.*<!-- /LATEST_BENCH_COLOR -->|<!-- LATEST_BENCH_COLOR -->**~$B_COLOR**<!-- /LATEST_BENCH_COLOR -->|g" docs/TEST_REPORT.md
+        sed -i "s|<!-- LATEST_BENCH_RUN -->.*<!-- /LATEST_BENCH_RUN -->|<!-- LATEST_BENCH_RUN -->**~$B_RUN**<!-- /LATEST_BENCH_RUN -->|g" docs/TEST_REPORT.md
+        
+        git config --global user.name "github-actions[bot]"
+        git config --global user.email "github-actions[bot]@users.noreply.github.com"
+        
+        git add docs/PERFORMANCE.md docs/TEST_REPORT.md
+        git diff --quiet && git diff --staged --quiet || (git commit -m "docs: update latest cloud benchmark results [skip ci]" && git push)

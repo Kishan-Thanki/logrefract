@@ -1,0 +1,34 @@
+# Binaries and Build Artifacts
+/build/
+/bin/
+/logrefract
+/logrefract.test
+/tests/logrefract_test
+
+# OS Specific
+.DS_Store
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test, Coverage and Benchmarking
+*.out
+coverage.*
+*.coverprofile
+profile.cov
+bench_time.txt
+
+# Environment and IDEs
+go.work
+go.work.sum
+.env
+.idea/
+.vscode/
+.gemini/
+
+# Logs and Data
+/*.log
+/*.txt
+!/examples/*.log

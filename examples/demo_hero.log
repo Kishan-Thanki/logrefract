@@ -1,0 +1,5 @@
+{"level":"INFO","email":"alice@corp.com","ip":"192.168.1.1","status":200,"msg":"user login successful"}
+{"level":"INFO","email":"alice@corp.com","ip":"192.168.1.1","status":200,"msg":"user login successful"}
+{"level":"ERROR","email":"admin@system.io","ip":"10.0.0.1","status":502,"msg":"upstream database connection timeout"}
+{"level":"ERROR","email":"admin@system.io","ip":"10.0.0.1","status":502,"msg":"upstream database connection timeout"}
+{"level":"WARN","email":"guest@web.com","ip":"172.16.0.5","status":403,"msg":"unauthorized access attempt"}
