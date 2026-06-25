@@ -4,7 +4,7 @@ _The Universal, High-Speed JSON Log Formatter, Analyzer & Observer._
 
 [![Build Status](https://github.com/kishan-thanki/logrefract/actions/workflows/ci.yml/badge.svg)](https://github.com/kishan-thanki/logrefract/actions/workflows/ci.yml)
 [![Performance Benchmark](https://github.com/kishan-thanki/logrefract/actions/workflows/bench.yml/badge.svg)](https://github.com/kishan-thanki/logrefract/actions/workflows/bench.yml)
-[![Go Report Card](https://goreportcard.com/badge/github.com/kishan-thanki/logrefract)](https://goreportcard.com/report/github.com/kishan-thanki/logrefract)
+
 [![Latest Release](https://img.shields.io/github/v/release/Kishan-Thanki/logrefract)](https://github.com/kishan-thanki/logrefract/releases)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![Go Reference](https://pkg.go.dev/badge/github.com/kishan-thanki/logrefract.svg)](https://pkg.go.dev/github.com/kishan-thanki/logrefract)
