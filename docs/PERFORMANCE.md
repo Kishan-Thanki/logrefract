@@ -8,8 +8,8 @@ To ensure **100% verifiable integrity** and zero performance regressions, `logre
 
 * *Server*: Ubuntu Latest (Standard GitHub Runner)
 * *Dataset*: 1,000,000 lines of structured JSON logs (~120 MB)
-* *Measured Time*: <!-- LATEST_RESULT -->**2.38 seconds**<!-- /LATEST_RESULT -->
-* *Throughput*: <!-- LATEST_THROUGHPUT -->~420,168 lines per second<!-- /LATEST_THROUGHPUT -->
+* *Measured Time*: <!-- LATEST_RESULT -->**2.39 seconds**<!-- /LATEST_RESULT -->
+* *Throughput*: <!-- LATEST_THROUGHPUT -->~418,410 lines per second<!-- /LATEST_THROUGHPUT -->
 * *Last Verified*: <!-- LATEST_DATE -->Jun 25, 2026<!-- /LATEST_DATE -->
 
 This measurement is a "cold start" total including disk I/O, byte-scanning, filter matching, and output formatting. You can verify this pipeline in the [Performance Benchmark Workflow](https://github.com/kishan-thanki/logrefract/blob/main/.github/workflows/bench.yml).
