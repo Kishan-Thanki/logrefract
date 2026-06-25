@@ -50,6 +50,6 @@ These tests run the compiled `logrefract` binary against real-world scenarios an
 
 Measured automatically on Ubuntu Latest via GitHub Actions.
 
-- _BenchmarkFormatLine (Plain)_: <!-- LATEST_BENCH_FORMAT -->**~526.6 ns/op**<!-- /LATEST_BENCH_FORMAT -->
-- _BenchmarkFormatLineColor_: <!-- LATEST_BENCH_COLOR -->**~1182 ns/op**<!-- /LATEST_BENCH_COLOR -->
-- _BenchmarkRun (Full Cycle)_: <!-- LATEST_BENCH_RUN -->**~185.0 µs/op**<!-- /LATEST_BENCH_RUN -->
+- _BenchmarkFormatLine (Plain)_: <!-- LATEST_BENCH_FORMAT -->**~525.9 ns/op**<!-- /LATEST_BENCH_FORMAT -->
+- _BenchmarkFormatLineColor_: <!-- LATEST_BENCH_COLOR -->**~1163 ns/op**<!-- /LATEST_BENCH_COLOR -->
+- _BenchmarkRun (Full Cycle)_: <!-- LATEST_BENCH_RUN -->**~206.0 µs/op**<!-- /LATEST_BENCH_RUN -->
